@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026觀光行銷證照【觀光行銷實務】特訓題庫</title>
+    <style>
+        :root {
+            --primary-color: #2b5797;
+            --primary-light: #e8eef8;
+            --success-color: #2e7d32;
+            --success-light: #edf7ed;
+            --error-color: #c62828;
+            --error-light: #fde8e8;
+            --text-color: #333333;
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: "Microsoft JhengHei", sans-serif; background-color: var(--bg-color); color: var(--text-color); padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; width: 100%; }
+        header { background-color: var(--card-bg); padding: 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; border-top: 6px solid var(--primary-color); text-align: center; }
+        header h1 { color: var(--primary-color); font-size: 24px; margin-bottom: 10px; }
+        .dashboard { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
+        .stat-card { background-color: var(--card-bg); padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); text-align: center; border-bottom: 4px solid #ccc; }
+        .stat-card.total { border-bottom-color: var(--primary-color); }
+        .stat-card.correct { border-bottom-color: var(--success-color); }
+        .stat-card.wrong { border-bottom-color: var(--error-color); }
+        .stat-card.rate { border-bottom-color: #ff9800; }
+        .stat-value { font-size: 22px; font-weight: bold; margin-top: 5px; }
+        .controls { display: flex; justify-content: space-between; align-items: center; background-color: var(--card-bg); padding: 15px 20px; border-radius: 8px; margin-bottom: 20px; }
+        .btn { padding: 8px 16px; border: 1px solid var(--primary-color); background-color: transparent; color: var(--primary-color); border-radius: 4px; cursor: pointer; font-weight: bold; transition: all 0.2s; }
+        .btn.active { background-color: var(--primary-color); color: white; }
+        .btn.danger { border-color: var(--error-color); color: var(--error-color); }
+        
+        /* 題目清單 */
+        .quiz-item { background-color: var(--card-bg); padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 15px; border-left: 5px solid #ccc; display: flex; gap: 15px; }
+        .quiz-item.flagged { border-left-color: var(--error-color); background-color: #fffdfd; }
+        .quiz-left { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 50px; }
+        .flag-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: #ccc; }
+        .quiz-item.flagged .flag-btn { color: var(--error-color); }
+        .q-num { font-weight: bold; color: #666; }
+        .quiz-main { flex-grow: 1; }
+        .q-text { font-size: 16px; font-weight: bold; margin-bottom: 12px; }
+        .q-cat { display: inline-block; font-size: 12px; background-color: #eee; padding: 2px 6px; border-radius: 3px; margin-right: 8px; color: #555; }
+        
+        /* 選項 */
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .option-lbl { display: flex; align-items: center; padding: 10px 12px; border: 1px solid #e0e0e0; border-radius: 6px; cursor: pointer; background-color: #fff; font-size: 15px; width: 100%; transition: all 0.1s; }
+        .option-lbl:hover { background-color: #f9f9f9; }
+        .option-lbl input { margin-right: 10px; }
+        
+        /* 答案與詳解區塊：預設完全隱藏 */
+        .answer-box { padding: 12px; border: 1px dashed #dddddd; border-radius: 6px; font-size: 14px; color: var(--success-color); background-color: var(--success-light); border-color: #a5d6a7; margin-top: 10px; display: none; }
+        
+        .ans-tag { font-weight: bold; margin-right: 10px; }
+        .exp-text { display: block; margin-top: 5px; color: #666; font-size: 13px; }
+        @media(max-width: 600px) { .options-grid { grid-template-columns: 1fr; } .dashboard { grid-template-columns: repeat(2, 1fr); } .quiz-item { flex-direction: column; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>TIMS 觀光行銷證照【觀光行銷實務】特訓題庫</h1>
+        <div class="meta-info" style="margin-top: 5px; color: #666;"><span>模擬真實測驗：作答後才會顯示正確答案與解析</span></div>
+    </header>
+
+    <div class="dashboard">
+        <div class="stat-card total"><div>累積答題次數</div><div class="stat-value" id="stat-attempts">0</div></div>
+        <div class="stat-card correct"><div>答對題數</div><div class="stat-value" id="stat-correct">0</div></div>
+        <div class="stat-card wrong"><div>容易出錯題數</div><div class="stat-value" id="stat-wrong">0</div></div>
+        <div class="stat-card rate"><div>作答正確率</div><div class="stat-value" id="stat-rate">0%</div></div>
+    </div>
+
+    <div class="controls">
+        <div>
+            <button class="btn active" id="filter-all" onclick="setFilter('all')">全部題目</button>
+            <button class="btn" id="filter-wrong" onclick="setFilter('wrong')">已標記弱點題</button>
+        </div>
+        <button class="btn danger" onclick="resetAllRecords()">清除紀錄</button>
+    </div>
+
+    <div id="quiz-list-container"></div>
+</div>
+
+<script>
+    // 完整格式化後的題庫數據
+    const rawBank = [
+        { id: 1, cat: "觀光行銷導論", q: "某航空公司保有全球最佳之飛航安全紀錄,旅客訂購前述航空公司機位之意願明顯高於其他業者,對於此一航空公司而言,此為 SWOT 分析之?", ans: "A", opts: ["優勢", "劣勢", "機會", "威脅"], exp: "優勢(strength)係指協助企業達成目標之內部能力。" },
+        { id: 2, cat: "觀光行銷導論", q: "行銷概念(marketing concept)主張若欲達到組織目標,必須特別關注以下何項工作?", ans: "C", opts: ["擁有良好品質、卓越績效與創新特質之產品", "竭盡所能地進行銷售與促銷", "判斷目標市場之需求與需要", "維護或改善消費者與社會福祉"], exp: "行銷概念主張若欲達到組織目標,必須判斷目標市場之需求與需要。" },
+        { id: 3, cat: "觀光行銷導論", q: "特定地區受到恐怖攻擊活動之威脅,影響旅客前往該地旅遊之意願,對於該地觀光業者而言,此為SWOT 分析之?", ans: "D", opts: ["優勢", "劣勢", "機會", "威脅"], exp: "威脅(threat)係指可能挑戰企業績效之既有或潛在外部因素。" },
+        { id: 4, cat: "觀光行銷導論", q: "下列何者係為社會行銷概念(social marketing concept)特別異於其他行銷概念之處?", ans: "D", opts: ["強調提供優質產品", "強調銷售與促銷之功能", "強調滿足市場之需求與需要", "強調消費者與社會大眾之整體利益"], exp: "社會行銷概念特別強調與著眼於維護或改善消費者與社會大眾之整體利益。" },
+        { id: 5, cat: "觀光行銷導論", q: "某家旅館轉型成為產後護理之家,提供產婦精緻高級的月子中心服務。此為麥可波特(Michael E. Porter)提出之何種競爭策略?", ans: "C", opts: ["成本領導", "差異化", "聚焦", "客製化"], exp: "聚焦策略是指企業將資源集中在少數特定窄小的次市場區隔中。" },
+        { id: 6, cat: "觀光行銷導論", q: "某家餐飲業者係以美味肋排見長之連鎖餐廳,管理階層強調選擇適切牛齡之牛肉,並且運用適宜溫度慢火烹調肉品,藉以確保肋排汁多味美。請問前述業者係屬何種行銷策略之概念?", ans: "A", opts: ["產品概念", "銷售概念", "行銷概念", "社會行銷概念"], exp: "產品概念高度關注產品自身的改進，企盼以優良品質吸引購買。" },
+        { id: 7, cat: "觀光行銷導論", q: "下列何者之敘述非為人口統計區隔(demographic segmentation)之概念?", ans: "B", opts: ["不同宗教信仰民眾朝聖地點選擇具有差異", "經常從事旅遊與不常從事旅遊之民眾在於參與自助旅行之意願具有差異", "男性與女性在於前往香港購物旅遊之意願具有差異", "位處不同家庭生命週期階段之家庭選擇旅遊目的地之考量因素具有差異"], exp: "經常/不常從事旅遊屬於依據行為習慣進行的「行為區隔」。" },
+        { id: 8, cat: "觀光行銷導論", q: "某家旅行業者聘僱大量業務人力,並且藉由廣告宣傳努力推銷旅遊產品.請問前述業者係屬何種行銷策略之概念?", ans: "B", opts: ["產品概念", "銷售概念", "行銷概念", "社會行銷概念"], exp: "銷售概念主張企業必須透過強力促銷與推銷手段刺激消費者購買。" },
+        { id: 9, cat: "觀光行銷導論", q: "某家國際連鎖速食業者依據不同國家地區消費者偏好之差異,開發不同商品品項.此為何種市場區隔之考量?", ans: "A", opts: ["地理區隔", "人口統計區隔", "心理區隔", "行為區隔"], exp: "地理區隔是指依據國家、區域、省市或社區等地理邊界來劃分市場。" },
+        { id: 10, cat: "觀光行銷導論", q: "西南航空瞭解顧客需求,提供較為低廉之機票價格,並且採行更具效率之服務傳遞流程,以期提高顧客滿意.請問前述業者係屬何種行銷策略之概念?", ans: "C", opts: ["產品概念", "銷售概念", "行銷概念", "社會行銷概念"], exp: "行銷概念強調以顧客需求為導向傳遞價值。" },
+        { id: 53, cat: "觀光行銷導論", q: "國內旅館與餐飲業者看好年菜市場潛力,紛紛投入年菜線上訂購系統之經營.前述代表何種市場成長策略?", ans: "A", opts: ["集中型多角化策略", "水平型多角化策略", "複合型多角化策略", "市場滲透策略"], exp: "開發與既有核心專長高度關聯（皆為餐飲/年菜研發），但切入新通路與新客群之策略，屬於集中型多角化。" },
+        { id: 56, cat: "觀光行銷導論", q: "國內某家旅行業者建立自有之遊覽巴士公司,係屬何種市場成長策略?", ans: "A", opts: ["向後整合", "向前整合", "水平整合", "斜面整合"], exp: "向後整合是指企業與其營運、價值傳遞鏈上游的供應商端（如旅行社併購巴士或交通工具端）進行整併。" },
+        { id: 168, cat: "定價策略", q: "下列何者不屬於旅行社國民旅遊估價的變動成本?", ans: "D", opts: ["飯店費用", "門票費用", "領團人員費用", "廣告費用"], exp: "飯店客房、解說門票、領隊津貼皆隨團員人數多寡而線性變動；廣告宣傳開銷不隨最終人數變動，屬固定成本。" },
+        { id: 173, cat: "通路策略", q: "下列針對企業式垂直行銷系統(Corporate VMS)之敘述何者為真?", ans: "A", opts: ["生產與配銷之連續階段均於單一所有權之下", "協調生產與配銷主要透過某一方之規模與權利", "不同階層之生產與配銷個別公司組成", "同一通路階層之兩個或多個成員結合聯盟"], exp: "企業式垂直行銷系統（Corporate VMS）的核心特徵就是將上下游所有連續產銷階段全然收歸於單一母公司的單一所有權之下。" }
+    ];
+
+    let appState = JSON.parse(localStorage.getItem('tims_2026_quiz_state')) || { totalAttempts: 0, correctCount: 0, wrongIds: [] };
+    let currentFilterMode = 'all';
+
+    function saveState() { localStorage.setItem('tims_2026_quiz_state', JSON.stringify(appState)); }
+
+    function syncDashboard() {
+        document.getElementById('stat-attempts').innerText = appState.totalAttempts;
+        document.getElementById('stat-correct').innerText = appState.correctCount;
+        document.getElementById('stat-wrong').innerText = appState.wrongIds.length;
+        let rate = appState.totalAttempts > 0 ? Math.round((appState.correctCount / appState.totalAttempts) * 100) : 0;
+        document.getElementById('stat-rate').innerText = rate + "%";
+    }
+
+    function toggleFlag(id) {
+        const idx = appState.wrongIds.indexOf(id);
+        if (idx === -1) { appState.wrongIds.push(id); } else { appState.wrongIds.splice(idx, 1); }
+        saveState(); syncDashboard();
+        const element = document.getElementById(`block-${id}`);
+        if (element) {
+            if (appState.wrongIds.includes(id)) { element.classList.add('flagged'); } else { element.classList.remove('flagged'); if (currentFilterMode === 'wrong') element.remove(); }
+        }
+    }
+
+    // 關鍵修改：作答完才著色並展開（display: block）該題答案盒
+    function chooseOption(qId, selectedIdx) {
+        const qItem = rawBank.find(q => q.id === qId);
+        const labels = ['A', 'B', 'C', 'D'];
+        const isCorrect = labels[selectedIdx] === qItem.ans;
+        
+        appState.totalAttempts += 1;
+        if (isCorrect) { appState.correctCount += 1; } else { if (!appState.wrongIds.includes(qId)) appState.wrongIds.push(qId); }
+        saveState(); syncDashboard();
+        
+        const block = document.getElementById(`block-${qId}`);
+        if (block) {
+            // 鎖定單選按鈕
+            block.querySelectorAll(`input[name="q-ans-${qId}"]`).forEach(btn => btn.disabled = true);
+            
+            // 選項背景變色提示
+            block.querySelectorAll('.option-lbl').forEach((lbl, index) => {
+                if (labels[index] === qItem.ans) { 
+                    lbl.style.backgroundColor = "var(--success-light)"; 
+                    lbl.style.borderColor = "var(--success-color)"; 
+                }
+                else if (index === selectedIdx && !isCorrect) { 
+                    lbl.style.backgroundColor = "var(--error-light)"; 
+                    lbl.style.borderColor = "var(--error-color)"; 
+                }
+            });
+
+            // 關鍵：將隱藏的答案區塊顯示出來
+            const answerBox = block.querySelector('.answer-box');
+            if (answerBox) {
+                answerBox.style.display = "block";
+                if (!isCorrect) {
+                    answerBox.style.backgroundColor = "var(--error-light)";
+                    answerBox.style.borderColor = "#ef9a9a";
+                    answerBox.style.color = "var(--error-color)";
+                }
+            }
+        }
+    }
+
+    function setFilter(mode) {
+        currentFilterMode = mode;
+        document.getElementById('filter-all').classList.toggle('active', mode === 'all');
+        document.getElementById('filter-wrong').classList.toggle('active', mode === 'wrong');
+        renderList();
+    }
+
+    function resetAllRecords() {
+        if (confirm("要清除紀錄嗎？")) { localStorage.removeItem('tims_2026_quiz_state'); appState = { totalAttempts: 0, correctCount: 0, wrongIds: [] }; setFilter('all'); }
+    }
+
+    function renderList() {
+        const listContainer = document.getElementById('quiz-list-container');
+        listContainer.innerHTML = '';
+        let targetData = currentFilterMode === 'wrong' ? rawBank.filter(q => appState.wrongIds.includes(q.id)) : rawBank;
+        if (targetData.length === 0) { listContainer.innerHTML = `<div style="text-align:center; padding:50px; background:#fff; color:#888;">目前尚無已標記的弱點題目。</div>`; return; }
+        targetData.forEach(qItem => {
+            const isFlagged = appState.wrongIds.includes(qItem.id);
+            const blockDiv = document.createElement('div');
+            blockDiv.className = `quiz-item ${isFlagged ? 'flagged' : ''}`;
+            blockDiv.id = `block-${qItem.id}`;
+            let optionsHTML = '';
+            const labels = ['A', 'B', 'C', 'D'];
+            qItem.opts.forEach((optText, idx) => {
+                optionsHTML += `<label class="option-lbl"><input type="radio" name="q-ans-${qItem.id}" onclick="chooseOption(${qItem.id}, ${idx})">(${labels[idx]}) ${optText}</label>`;
+            });
+            blockDiv.innerHTML = `
+                <div class="quiz-left"><button class="flag-btn" onclick="toggleFlag(${qItem.id})">★</button><div class="q-num">#${qItem.id}</div></div>
+                <div class="quiz-main"><div class="q-text"><span class="q-cat">${qItem.cat}</span>${qItem.q}</div><div class="options-grid">${optionsHTML}</div>
+                <div class="answer-box"><span class="ans-tag">【正確答案：${qItem.ans}】</span><span class="exp-text">詳解：${qItem.exp}</span></div></div>`;
+            listContainer.appendChild(blockDiv);
+        });
+        syncDashboard();
+    }
+    window.onload = function() { renderList(); };
+</script>
+</body>
+</html>
